@@ -1,0 +1,28 @@
+name: Incorrect result
+description: Report a false positive, missed regression, or unexpected classification.
+title: "[Analysis] "
+body:
+  - type: markdown
+    attributes:
+      value: "Please remove private registry URLs, tokens, internal paths and organization names. Small synthetic lockfiles are ideal."
+  - type: input
+    id: versions
+    attributes:
+      label: Node, npm, and Lockfile Lanes versions
+      placeholder: "Node 24, npm 11, Lockfile Lanes 0.1.0"
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Minimal reproduction
+      description: Include the command or browser steps, target OS, CPU and libc, and the smallest pair of packages maps you can share.
+    validations:
+      required: true
+  - type: textarea
+    id: difference
+    attributes:
+      label: What did you expect, and what happened?
+      description: If you verified with npm, include the npm command and relevant sanitized output.
+    validations:
+      required: true

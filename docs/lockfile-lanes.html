@@ -1,0 +1,599 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-KBUEvA1t1uMq9F8CdBHp6i8TnGM0rMDMaH2Rl+ZQeEY='; style-src 'sha256-weSDAWVbwdbqwi9WxzsKuLfK6HKaVPy4vxmvhPv1Wac='; img-src data:; base-uri 'none'; form-action 'none'">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lockfile Lanes · npm dependency review</title>
+  <style>*{box-sizing:border-box}
+:root{color-scheme:light;--ink:#17243c;--muted:#566681;--line:#dbe1ec;--blue:#2045be;--wash:#f6f8fc;--mono:ui-monospace,"SFMono-Regular",Consolas,monospace}
+body{margin:0;background:var(--wash);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+[hidden],.icons{display:none!important}
+.wrap{width:min(1140px,92%);margin:auto}
+header{background:white;border-bottom:1px solid var(--line)}
+.bar,.brand,.privacy,.intro,.tools,.drop,.subline,.sectionTitle,.filters,.selectors,.tabs,.search,.bottom,footer,button{display:flex;align-items:center}
+.bar{min-height:70px;gap:22px}
+.brand{font-size:19px;font-weight:720;letter-spacing:-.6px;gap:11px;margin-right:auto}
+.brand svg{height:34px;width:34px;stroke:none}
+svg{height:18px;width:18px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+.privacy{gap:6px;color:#226451;font-size:13px;font-weight:550}
+button,select,input{font:inherit;color:inherit}
+button,select,.search{background:white;border:1px solid #cfd7e6;border-radius:8px;min-height:38px;padding:7px 13px;font-size:13px;font-weight:580}
+button,select,summary,.drop{cursor:pointer}
+button{gap:7px;justify-content:center;flex-shrink:0}
+button:hover,select:hover{border-color:#9cadd1;background:#f4f7ff}
+button:disabled{opacity:.5;cursor:default}
+.ghost,.tabs button{background:transparent;border-color:transparent}
+.ghost:hover,.tabs button:hover{background:#e8eefb}
+:focus-visible,.drop:focus-within,.search:focus-within{outline:3px solid #7d9df1;outline-offset:3px}
+.intro,.sectionTitle,.subline,.filters,.bottom,footer{justify-content:space-between;gap:14px}
+.intro{margin:39px 0 24px}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(28px,3.7vw,39px);line-height:1.18;letter-spacing:-1.55px;font-weight:710}
+h2{font-size:23px;letter-spacing:-.75px;font-weight:690}
+p{color:var(--muted);margin-top:5px}
+.tools{gap:4px}
+.inputs{display:grid;grid-template-columns:1fr 40px 1fr;gap:14px;align-items:center}
+.drop{min-height:104px;position:relative;background:white;border:1px dashed #96a6c4;border-radius:12px;padding:20px;gap:15px;min-width:0}
+.drop:hover,.drop.over{border-color:var(--blue);background:#eff4ff}
+.drop input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.drop>svg{width:44px;height:44px;padding:10px;border-radius:10px;background:#edf2ff;color:var(--blue)}
+.drop span{min-width:0}
+.kicker,.heading{font-size:11px;color:var(--muted);letter-spacing:1px;text-transform:uppercase;font-weight:680}
+.drop strong{display:block;font-size:15px;font-weight:610;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.size{margin-left:auto;font:12px var(--mono);color:var(--muted);white-space:nowrap;flex-shrink:0}
+#switch{border-radius:50%;width:40px;height:40px}
+.subline,.bottom,footer{font-size:12px;color:var(--muted)}
+.subline{margin:11px 0 30px}
+#context{font-weight:550;color:var(--blue)}
+.sectionTitle{margin-bottom:16px}
+.sectionTitle p{margin:2px 0 0;font-size:14px}
+#save{background:var(--blue);color:white;border-color:var(--blue)}
+#save:hover{background:#173798}
+.panel,#empty{border:1px solid var(--line);border-radius:13px;background:white;overflow:hidden;box-shadow:0 2px 6px #203c7510}
+.filters{padding:14px 18px;flex-wrap:wrap}
+.tabs,.selectors{gap:6px;flex-wrap:wrap}
+.tabs button{font-size:13px;padding:6px 9px;min-height:34px;color:#4f607b}
+.tabs [aria-pressed=true]{color:var(--blue);background:#eaf0ff}
+.tabs small{font-size:12px;font-weight:650;font-variant-numeric:tabular-nums}
+.search{padding:7px 10px;gap:6px;min-width:0;color:var(--muted)}
+.search input{border:0;outline:0;min-width:0;width:114px;background:none;color:var(--ink);font-weight:450}
+select{max-width:205px}
+.grid{display:grid;grid-template-columns:105px minmax(0,2fr) minmax(0,1.14fr) minmax(0,1fr) 14px;gap:14px;align-items:center;padding:16px 21px;border-top:1px solid #e6eaf2}
+.heading{background:#f8f9fc;padding-block:10px;letter-spacing:.8px}
+summary{list-style:none}
+summary::-webkit-details-marker{display:none}
+.grid:hover:not(.heading),details[open] .grid{background:#f7f9ff}
+.grid:focus-visible{outline-offset:-4px}
+.grid span,.info{overflow-wrap:anywhere;min-width:0}
+.badge{font-size:12px;font-weight:620;border-radius:6px;color:#465772;background:#eef2f8;padding:4px 9px;justify-self:start}
+.lost,.gap{background:#ffebe7;color:#ac3526}
+.existing,.new,.unknown{background:#fff3d4;color:#835209}
+.ok,.restored{background:#def6eb;color:#16634c}
+.pkg,.target,.parent,code,pre,.info dd{font:13px/1.55 var(--mono)}
+.pkg{font-weight:600}
+.parent,.target{color:#465875}
+.caret{color:var(--muted);font:18px var(--mono)}
+details[open] .caret{transform:rotate(90deg)}
+.info{background:#f7f9ff;padding:0 22px 18px 140px;font-size:14px}
+.info dl{margin:0;display:grid;grid-template-columns:135px minmax(0,1fr);gap:7px}
+.info dt{font-weight:600}
+.info dd{margin:0}
+.bottom{padding:12px 21px;border-top:1px solid var(--line)}
+.advice{margin:22px 0;font-size:14px;max-width:860px}
+.advice summary{font-weight:610;color:var(--blue)}
+.advice summary:before{content:"+ ";font:17px var(--mono)}
+.advice[open] summary:before{content:"− "}
+footer{border-top:1px solid var(--line);margin-top:34px;padding:20px 0 26px}
+dialog{max-width:min(550px,94%);border:0;border-radius:15px;padding:26px;color:inherit;font-size:14px}
+dialog::backdrop{background:#13234375}
+h3{font-size:15px;margin-top:18px}
+code,pre{background:#eaf0fa;color:#233c7f;border-radius:4px;padding:1px 5px;overflow-wrap:anywhere}
+pre{white-space:pre-wrap;padding:10px}
+#error{background:#ffe9e5;color:#8a291c;border-radius:9px;padding:14px;margin-bottom:16px}
+#empty,.notice{padding:38px 20px;text-align:center}
+@media(max-width:800px){
+ .intro{margin:26px 0 18px;flex-wrap:wrap}.bar{min-height:58px;gap:10px}.brand{font-size:17px}
+ .drop{padding:13px;gap:9px;min-height:85px}.drop>svg{width:32px;height:32px;padding:6px}.size{display:none}
+ .grid{grid-template-columns:86px minmax(0,1.7fr) minmax(0,1fr) minmax(0,.8fr) 12px;gap:8px;padding:14px}
+ .info{padding:0 14px 15px}.info dl{grid-template-columns:100px minmax(0,1fr)}
+ .inputs{gap:8px}.subline{margin-bottom:22px}.filters{padding:12px;gap:10px}
+}
+@media(max-width:640px){
+ .wrap{width:92%}.bar{gap:4px}.brand{gap:6px;font-size:16px}.brand svg{width:28px;height:28px}.privacy{font-size:11px;gap:3px}.privacy svg{width:14px}.bar button{padding:6px}
+ .intro{gap:10px}p{font-size:14px}.inputs{grid-template-columns:minmax(0,1fr);gap:10px;position:relative}
+ .drop{min-height:76px;padding-right:43px}#switch{position:absolute;right:9px;z-index:1;transform:rotate(90deg)}
+ .subline{display:block;line-height:1.6}.subline span{display:block}.sectionTitle{gap:6px}h2{font-size:19px}
+ #save{padding:8px;font-size:12px}.sectionTitle p{font-size:12px}
+ .selectors{width:100%;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.search input,select{width:100%}select{padding:7px}
+ .tabs{gap:2px}.tabs button{padding:5px 7px;font-size:12px}.heading{display:none}
+ .grid{grid-template-columns:minmax(0,1fr) auto 10px;grid-template-areas:"pkg pkg arrow" "target badge arrow" "parent badge arrow";gap:3px 8px}
+ .pkg{grid-area:pkg}.target{grid-area:target}.badge{grid-area:badge}.caret{grid-area:arrow}.parent{grid-area:parent;font-size:12px}.parent:before{content:"via "}
+ .info dl{display:block}.info dd{margin:2px 0 10px}.info dt{font-size:12px}.info dd{font-size:12px}.bottom{padding:10px 14px}
+ footer{font-size:11px;flex-wrap:wrap}
+}
+</style>
+</head>
+<body>
+  <svg class="icons" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 1 1 8 0v3M12 14v3"/></symbol>
+    <symbol id="swap" viewBox="0 0 24 24"><path d="M3 8h17l-4-4M21 16H4l4 4"/></symbol>
+    <symbol id="file" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6M8 13h8M8 17h5"/></symbol>
+    <symbol id="download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></symbol>
+    <symbol id="search" viewBox="0 0 24 24"><circle cx="10" cy="10" r="6.5"/><path d="m15 15 6 6"/></symbol>
+    <symbol id="book" viewBox="0 0 24 24"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/></symbol>
+  </svg>
+  <header><div class="wrap bar">
+    <span class="brand"><svg aria-hidden="true" viewBox="0 0 36 36"><rect width="36" height="36" rx="9" fill="#2045be"/><path d="M9 8v20m9-20v6c0 7-9 5-9 12m18-18v7c0 9-9 6-9 13" fill="none" stroke="white" stroke-width="2.4" stroke-linecap="round"/><circle cx="27" cy="8" r="2.6" fill="#aafad7"/></svg>Lockfile Lanes</span>
+    <span class="privacy"><svg aria-hidden="true"><use href="#lock"/></svg>Local only</span>
+    <button id="guide" class="ghost"><svg aria-hidden="true"><use href="#book"/></svg>Guide</button>
+  </div></header>
+  <main class="wrap">
+    <div class="intro">
+      <div><h1>Compare npm lockfiles</h1>
+      <p>Find platform packages that disappeared between revisions.</p></div>
+      <div class="tools"><button id="demo">Load example</button><button id="reset" class="ghost">Clear</button></div>
+    </div>
+    <div class="inputs">
+      <label class="drop" id="baseBox"><input id="baseFile" type="file" accept=".json,application/json" aria-label="Choose base lockfile">
+        <svg aria-hidden="true"><use href="#file"/></svg><span><span class="kicker">Base · optional</span><strong id="baseLabel">Drop a previous lockfile or browse</strong></span>
+        <span class="size" id="baseSize"></span>
+      </label>
+      <button id="switch" aria-label="Swap base and candidate" title="Swap base and candidate"><svg aria-hidden="true"><use href="#swap"/></svg></button>
+      <label class="drop" id="candidateBox"><input id="candidateFile" type="file" accept=".json,application/json" aria-label="Choose candidate lockfile">
+        <svg aria-hidden="true"><use href="#file"/></svg><span><span class="kicker">Candidate</span><strong id="candidateLabel">Drop a lockfile or browse</strong></span>
+        <span class="size" id="candidateSize"></span>
+      </label>
+    </div>
+    <div class="subline"><span id="context" role="status"></span><span>npm · lockfile v2 / v3 · 32 MiB max per file</span></div>
+    <div id="error" role="alert" hidden></div>
+    <section id="empty" hidden><h2>Choose a candidate to start</h2><p>Use a single file for a snapshot, or add a base to identify regressions.</p></section>
+    <section id="results" aria-labelledby="review">
+      <div class="sectionTitle">
+        <div><h2 id="review">Dependency review</h2><p id="subtitle" aria-live="polite"></p></div>
+        <button id="save"><svg aria-hidden="true"><use href="#download"/></svg>Export JSON</button>
+      </div>
+      <div class="panel">
+        <div class="filters">
+          <div class="tabs" role="group" aria-label="Filter by status" id="tabs"></div>
+          <div class="selectors">
+            <label class="search"><svg aria-hidden="true"><use href="#search"/></svg><input id="query" type="search" aria-label="Search packages" placeholder="Find package"></label>
+            <select id="target" aria-label="Filter by platform"></select>
+          </div>
+        </div>
+        <div class="grid heading" aria-hidden="true"><span>Change</span><span>Optional package</span><span>Platform</span><span>Required by</span><span></span></div>
+        <div id="rows"></div>
+        <div class="bottom"><span id="count"></span><button class="ghost" id="more" hidden>Show more</button></div>
+      </div>
+      <details class="advice" id="advice"><summary>How to verify a missing package</summary>
+        <p>Open a row to compare its resolved path and version. Check intentional overrides first. In a separate clean checkout with the team’s npm version, run <code>npm install --package-lock-only --ignore-scripts</code>. Inspect the diff, then run <code>npm ci</code> on the affected runners for trusted projects.</p>
+        <p>A missing optional package is a review signal. It does not prove a build will fail.</p>
+      </details>
+    </section>
+    <footer><span>Lockfile Lanes · v0.1.0</span><span>Offline analysis · MIT</span></footer>
+    <noscript>Enable JavaScript to run the local comparison.</noscript>
+  </main>
+  <dialog id="manual" aria-labelledby="guideTitle">
+    <div class="sectionTitle"><h2 id="guideTitle">Using Lockfile Lanes</h2><button id="close">Close</button></div>
+    <h3>Choose your inputs</h3>
+    <p>Start with the candidate <code>package-lock.json</code> or <code>npm-shrinkwrap.json</code>. Add an older file as the base. Choosing your first file clears both example files. Swap revisions to check a fix.</p>
+    <h3>Read the changes</h3>
+    <p><b>Lost</b> means the same parent path previously resolved the optional package. <b>Existing</b> was already missing or mismatched. <b>New</b> has no comparable prior declaration. <b>Restored</b> is present again. Single-file scans call unresolved entries <b>Gap</b>.</p>
+    <p><b>Present</b> checks presence and exact pins only. Ranges, overrides and runtime behavior need separate verification. <b>Unknown</b> marks inconclusive comparisons. Platforms come from package metadata or naming hints. Expand a row to see the evidence.</p>
+    <h3>Keep data local</h3>
+    <p>Files stay in this tab. The JSON export contains the full review, including package names and paths, regardless of filters. Check it before sharing.</p>
+    <h3>Use the CLI from the repository</h3>
+    <pre>node bin/lanes.js --git-base HEAD</pre>
+  </dialog>
+  <script>(() => { 'use strict';
+// Pure analysis shared by Node, the Action and the offline browser tool.
+const MAX_BYTES = 32 * 1024 * 1024;
+const MAX_ENTRIES = 150_000;
+const MAX_EDGES = 100_000;
+const osNames = new Set('aix android darwin freebsd haiku linux netbsd openbsd sunos win32 cygwin openharmony wasi'.split(' '));
+const cpuNames = new Set('arm arm64 ia32 loong64 mips mipsel mips64el ppc ppc64 riscv64 s390 s390x x64 wasm32'.split(' '));
+const fields = ['os', 'cpu', 'libc'];
+const pinPattern = /^v?(\d+\.\d+\.\d+(?:-[\da-zA-Z.-]+)?)(?:\+[\da-zA-Z.-]+)?$/;
+const object = value => value !== null && typeof value === 'object' && !Array.isArray(value);
+const own = (map, key) => Object.hasOwn(map, key) ? map[key] : undefined;
+
+function parseLock(text) {
+  if (typeof text !== 'string') throw new TypeError('Expected JSON text.');
+  if (text.length > MAX_BYTES || new TextEncoder().encode(text).length > MAX_BYTES) {
+    throw new Error('Lockfile exceeds 32 MiB.');
+  }
+  try {
+    return JSON.parse(text.replace(/^\uFEFF/, ''));
+  } catch {
+    // SyntaxError messages can contain fragments of a private registry URL.
+    throw new Error('Invalid JSON. Check the file for merge conflicts or truncation.');
+  }
+}
+
+function packagesOf(lock, label) {
+  if (!object(lock) || ![2, 3].includes(lock.lockfileVersion) || !object(lock.packages)) {
+    throw new Error(label + ' must be an npm v2 or v3 lockfile with a packages object.');
+  }
+  const packages = lock.packages;
+  const keys = Object.keys(packages);
+  if (!keys.length || keys.length > MAX_ENTRIES) {
+    throw new Error(label + ' must contain 1 to 150,000 package entries.');
+  }
+  let count = 0;
+  for (const key of keys) {
+    const pkg = packages[key];
+    if (!object(pkg) || key.length > 2048 || key.split('/').length > 128 ||
+        (pkg.name !== undefined && (typeof pkg.name !== 'string' || pkg.name.length > 512)) ||
+        (pkg.version !== undefined && typeof pkg.version !== 'string')) {
+      throw new Error('Invalid or excessively deep package entry in ' + label + '.');
+    }
+    for (const field of fields) {
+      const v = pkg[field];
+      if (v !== undefined && !(typeof v === 'string' && v.length <= 64) &&
+          !(Array.isArray(v) && v.length <= 64 && v.every(x => typeof x === 'string' && x.length <= 64))) {
+        throw new Error('Invalid ' + field + ' constraint in ' + label + '.');
+      }
+    }
+    if (pkg.optionalDependencies === undefined) continue;
+    if (!object(pkg.optionalDependencies)) throw new Error('Invalid optionalDependencies in ' + label + '.');
+    for (const [name, spec] of Object.entries(pkg.optionalDependencies)) {
+      if (++count > MAX_EDGES) throw new Error('More than 100,000 optional dependencies in ' + label + '.');
+      if (!name || name.length > 256 || typeof spec !== 'string' || spec.length > 8192) {
+        throw new Error('Invalid optional dependency in ' + label + '.');
+      }
+    }
+  }
+  return packages;
+}
+
+function moduleName(path, entry) {
+  if (!path) return '(root)';
+  return entry.name || path.split(/(?:^|\/)node_modules\//).pop();
+}
+
+// Resolve from the declaring package, including workspace directories. A nearer
+// installation shadows the root even when it fails an exact version pin.
+function lookup(packages, from, name) {
+  let dir = from;
+  while (true) {
+    if (dir !== 'node_modules' && !dir.endsWith('/node_modules')) {
+      const path = (dir ? dir + '/' : '') + 'node_modules/' + name;
+      const entry = own(packages, path);
+      if (entry) {
+        if (!entry.link) return { location: path, entry };
+        // npm stores workspace link targets relative to the project root.
+        const dest = typeof entry.resolved === 'string' ? entry.resolved.replace(/^\.\//, '') : '';
+        const target = dest && own(packages, dest);
+        return { location: path, entry: target && !target.link ? target : null };
+      }
+    }
+    if (!dir) return { location: null, entry: null };
+    dir = dir.slice(0, Math.max(0, dir.lastIndexOf('/')));
+  }
+}
+
+function pin(value) {
+  return typeof value === 'string' && value.length < 256 ? pinPattern.exec(value)?.[1] ?? null : null;
+}
+
+function resolution(hit, spec) {
+  const expected = pin(spec);
+  const version = pin(hit.entry?.version);
+  let state = 'present';
+  if (!hit.location) state = 'missing';
+  else if (!hit.entry || (expected && !version)) state = 'unknown';
+  else if (expected && expected !== version) state = 'mismatch';
+  return { state, location: hit.location, version, expected };
+}
+
+// A name hint is useful when the very record providing metadata vanished.
+// Require both OS and CPU. Never treat a generic optional add-on as a platform.
+function hint(name) {
+  const tokens = name.toLowerCase().split(/[-_/]/);
+  for (let i = 0; i + 1 < tokens.length; i++) {
+    const os = tokens[i] === 'linuxmusl' ? 'linux' : tokens[i];
+    const cpu = tokens[i + 1];
+    if (!osNames.has(os) || !cpuNames.has(cpu)) continue;
+    const suffix = tokens[i + 2] || '';
+    const libc = os !== 'linux' ? null :
+      tokens[i] === 'linuxmusl' || suffix.startsWith('musl') ? 'musl' :
+      /^(gnu|glibc)/.test(suffix) ? 'glibc' : null;
+    return { os, cpu, libc };
+  }
+  return null;
+}
+
+function platformFor(name, current, previous) {
+  const inferred = hint(name);
+  const platform = { os: [], cpu: [], libc: [], sources: {} };
+  for (const key of fields) {
+    for (const [source, entry] of [['candidate', current], ['base', previous]]) {
+      const value = entry?.[key];
+      if (value?.length) {
+        platform[key] = typeof value === 'string' ? [value] : [...value];
+        platform.sources[key] = source;
+        break;
+      }
+    }
+    if (!platform[key].length && inferred?.[key] &&
+        (key === 'os' || allows(platform.os, inferred.os)) &&
+        (key !== 'libc' || allows(platform.cpu, inferred.cpu))) {
+      platform[key] = [inferred[key]];
+      platform.sources[key] = 'name';
+    }
+  }
+  return fields.some(key => platform[key].length) ? platform : null;
+}
+
+function allows(list, value) {
+  if (!value || !list.length) return true;
+  if (list.includes('!' + value)) return false;
+  return list.includes(value) || list.includes('any') || list.every(x => x.startsWith('!'));
+}
+
+function parseTarget(value) {
+  if (typeof value !== 'string') throw new Error('Expected an os[-cpu[-libc]] target.');
+  const parts = value.toLowerCase().split('-');
+  const [os, cpu, libc] = parts;
+  if (!osNames.has(os) || parts.length > 3 || (parts.length >= 2 && !cpuNames.has(cpu)) ||
+      (parts.length === 3 && (os !== 'linux' || !['glibc', 'gnu', 'musl'].includes(libc)))) {
+    throw new Error('Invalid target. Try linux-x64-musl, win32-x64 or darwin.');
+  }
+  return { os, cpu, libc: libc === 'gnu' ? 'glibc' : libc };
+}
+
+function platformLabel(platform) {
+  const labels = fields.map(field => platform[field].join('|') || '*');
+  return labels.slice(0, platform.libc.length ? 3 : 2).join('-');
+}
+
+const broken = result => result?.state === 'missing' || result?.state === 'mismatch';
+
+function classify(current, before, diff) {
+  if (current.state === 'unknown') return 'unknown';
+  if (!diff) return broken(current) ? 'gap' : 'ok';
+  if (broken(current)) {
+    if (before?.state === 'present') return 'lost';
+    if (broken(before)) return 'existing';
+    return before ? 'unknown' : 'new';
+  }
+  return broken(before) ? 'restored' : 'ok';
+}
+
+function analyze(candidate, { base, targets = [] } = {}) {
+  const packages = packagesOf(candidate, 'Candidate');
+  const previous = base === undefined ? null : packagesOf(base, 'Base');
+  const project = packages['']?.name || candidate.name;
+  const priorProject = previous && (previous['']?.name || base.name);
+  const warnings = project && priorProject && project !== priorProject
+    ? ['The project names differ. Check that both lockfiles belong to the same project.'] : [];
+  if (!Array.isArray(targets) || targets.length > 64) throw new Error('Expected up to 64 targets.');
+  const filters = targets.map(parseTarget);
+  const counts = { lost: 0, new: 0, existing: 0, restored: 0, gap: 0, unknown: 0, ok: 0 };
+  const rows = [];
+  let ignored = 0, filtered = 0;
+  for (const location of Object.keys(packages).sort()) {
+    const parent = packages[location];
+    if (parent.link || !parent.optionalDependencies) continue;
+    const name = moduleName(location, parent);
+    const old = previous && own(previous, location);
+    const comparable = old && !old.link && moduleName(location, old) === name;
+    for (const dependency of Object.keys(parent.optionalDependencies).sort()) {
+      const spec = parent.optionalDependencies[dependency];
+      const oldSpec = comparable && old.optionalDependencies ? own(old.optionalDependencies, dependency) : undefined;
+      const hit = lookup(packages, location, dependency);
+      const prior = oldSpec === undefined ? null : lookup(previous, location, dependency);
+      const platform = platformFor(dependency, hit.entry, prior?.entry);
+      if (!platform) { ignored++; continue; }
+      if (filters.length && !filters.some(t => fields.every(k => allows(platform[k], t[k])))) {
+        filtered++;
+        continue;
+      }
+      const current = resolution(hit, spec);
+      const before = prior ? resolution(prior, oldSpec) : null;
+      const status = classify(current, before, !!previous);
+      counts[status]++;
+      rows.push({ status, parent: name, location, dependency, platform, before, current });
+    }
+  }
+  return { schemaVersion: 1, mode: previous ? 'diff' : 'scan', targets: [...targets], warnings,
+    packages: Object.keys(packages).length, ignored, filtered, counts, rows };
+}
+
+function exitCode(report, policy = report.mode === 'diff' ? 'loss' : 'gap') {
+  if (policy === 'never') return 0;
+  if (policy === 'loss' && report.mode === 'diff') return Number(report.counts.lost > 0);
+  if (policy === 'gap') return Number(report.rows.some(row => broken(row.current)));
+  throw new Error('Use fail-on gap, never, or loss (requires a base).');
+}
+
+const demoFiles = {"base":{"name":"demo","lockfileVersion":3,"packages":{"":{"dependencies":{"rollup":"4.63.1","esbuild":"0.25.12"}},"node_modules/rollup":{"version":"4.63.1","optionalDependencies":{"@rollup/rollup-darwin-arm64":"4.63.1","@rollup/rollup-linux-x64-gnu":"4.63.1","@rollup/rollup-linux-x64-musl":"4.63.1","@rollup/rollup-win32-x64-msvc":"4.63.1"}},"node_modules/@rollup/rollup-darwin-arm64":{"version":"4.63.1","os":["darwin"],"cpu":["arm64"],"optional":true},"node_modules/@rollup/rollup-linux-x64-gnu":{"version":"4.63.1","os":["linux"],"cpu":["x64"],"libc":["glibc"],"optional":true},"node_modules/@rollup/rollup-linux-x64-musl":{"version":"4.63.1","os":["linux"],"cpu":["x64"],"libc":["musl"],"optional":true},"node_modules/@rollup/rollup-win32-x64-msvc":{"version":"4.63.1","os":["win32"],"cpu":["x64"],"optional":true},"node_modules/esbuild":{"version":"0.25.12","optionalDependencies":{"@esbuild/darwin-arm64":"0.25.12","@esbuild/linux-x64":"0.25.12","@esbuild/win32-x64":"0.25.12"}},"node_modules/@esbuild/linux-x64":{"version":"0.25.12","os":["linux"],"cpu":["x64"],"optional":true},"node_modules/@esbuild/win32-x64":{"version":"0.25.12","os":["win32"],"cpu":["x64"],"optional":true}}},"candidate":{"name":"demo","lockfileVersion":3,"packages":{"":{"dependencies":{"rollup":"4.63.1","esbuild":"0.25.12"}},"node_modules/rollup":{"version":"4.63.1","optionalDependencies":{"@rollup/rollup-darwin-arm64":"4.63.1","@rollup/rollup-linux-x64-gnu":"4.63.1","@rollup/rollup-linux-x64-musl":"4.63.1","@rollup/rollup-win32-x64-msvc":"4.63.1"}},"node_modules/@rollup/rollup-linux-x64-gnu":{"version":"4.63.1","os":["linux"],"cpu":["x64"],"libc":["glibc"],"optional":true},"node_modules/@rollup/rollup-win32-x64-msvc":{"version":"4.63.1","os":["win32"],"cpu":["x64"],"optional":true},"node_modules/esbuild":{"version":"0.25.12","optionalDependencies":{"@esbuild/darwin-arm64":"0.25.12","@esbuild/linux-x64":"0.25.12","@esbuild/win32-x64":"0.25.12"}},"node_modules/@esbuild/win32-x64":{"version":"0.25.12","os":["win32"],"cpu":["x64"],"optional":true}}}};
+const get = id => document.getElementById(id);
+const labels = { lost: 'Lost', existing: 'Existing', new: 'New', gap: 'Gap',
+  unknown: 'Unknown', restored: 'Restored', ok: 'Present' };
+const kinds = ['base', 'candidate'];
+const pageSize = 50;
+let files = {}, sample = false, report, selected = 'all', limit = pageSize, generation = 0;
+const pending = { base: 0, candidate: 0 };
+
+function node(tag, value = '', className = '') {
+  const el = document.createElement(tag);
+  el.textContent = value;
+  if (className) el.className = className;
+  return el;
+}
+
+function sourceDetail(platform) {
+  return Object.entries(platform.sources).map(([field, source]) =>
+    field + ' from ' + (source === 'name' ? 'name hint' : source)).join(' · ');
+}
+
+function describe(r) {
+  if (!r) return 'No comparable declaration';
+  const location = r.location || 'No resolved path';
+  return location + ' · ' + r.state + (r.version ? ' ' + r.version : '') +
+    (r.expected ? ' · pinned to ' + r.expected : ' · no exact pin checked');
+}
+
+function rowView(row) {
+  const detail = node('details');
+  const top = node('summary', '', 'grid');
+  top.append(node('span', labels[row.status], 'badge ' + row.status),
+    node('span', row.dependency, 'pkg'), node('span', platformLabel(row.platform), 'target'),
+    node('span', row.parent, 'parent'), node('span', '›', 'caret'));
+  const info = node('div', '', 'info');
+  const dl = node('dl');
+  function add(label, text) { dl.append(node('dt', label), node('dd', text)); }
+  add('Parent path', row.location || '(root)');
+  if (report.mode === 'diff') add('Base', describe(row.before));
+  add('Candidate', describe(row.current));
+  add('Platform', sourceDetail(row.platform));
+  info.append(dl);
+  detail.append(top, info);
+  return detail;
+}
+
+function drawRows() {
+  if (!report) return;
+  const needle = get('query').value.toLowerCase().trim();
+  const platform = get('target').value;
+  const filtered = report.rows.filter(row =>
+    (selected === 'all' || row.status === selected) &&
+    (!platform || platform === platformLabel(row.platform)) &&
+    (!needle || (row.dependency + ' ' + row.parent + ' ' + row.location).toLowerCase().includes(needle)));
+  const visible = filtered.slice(0, limit);
+  get('rows').replaceChildren(...visible.map(rowView));
+  if (!visible.length) {
+    get('rows').append(node('p', report.rows.length ? 'No matching packages. Try another filter.' :
+      'No platform-specific optional dependencies detected in this file.', 'notice'));
+  }
+  get('count').textContent = 'Showing ' + visible.length + ' of ' + filtered.length + ' matching dependencies';
+  get('more').hidden = limit >= filtered.length;
+}
+
+function drawTabs() {
+  get('tabs').replaceChildren();
+  for (const [status, title] of Object.entries({ all: 'All', ...labels })) {
+    const n = status === 'all' ? report.rows.length : report.counts[status];
+    if (!n && status !== 'all') continue;
+    const b = node('button', title);
+    b.append(node('small', String(n)));
+    b.setAttribute('aria-pressed', String(status === selected));
+    b.addEventListener('click', () => {
+      selected = status;
+      for (const tab of get('tabs').children) tab.setAttribute('aria-pressed', String(tab === b));
+      limit = pageSize;
+      drawRows();
+    });
+    get('tabs').append(b);
+  }
+}
+
+function update() {
+  get('error').hidden = true;
+  for (const kind of kinds) {
+    const file = files[kind];
+    const hint = kind === 'base' ? 'Drop a previous lockfile or browse' : 'Drop a lockfile or browse';
+    get(kind + 'Label').textContent = file?.name || hint;
+    get(kind + 'Size').textContent = file ? file.size : '';
+  }
+  get('switch').disabled = !files.base && !files.candidate;
+  get('demo').hidden = sample;
+  get('context').textContent = sample ? 'Example data · Choose a file to start your own review.' :
+    'Drop a file or select a box to browse. Your files stay in this tab.';
+  get('empty').hidden = !!files.candidate;
+  get('results').hidden = !files.candidate;
+  report = null;
+  if (!files.candidate) return;
+  report = analyze(files.candidate.data, { base: files.base?.data });
+  const order = Object.keys(labels);
+  report.rows.sort((a, b) => order.indexOf(a.status) - order.indexOf(b.status));
+  const targets = [...new Set(report.rows.map(r => platformLabel(r.platform)))].sort();
+  const all = new Option('All platforms', '');
+  get('target').replaceChildren(all, ...targets.map(t => new Option(t, t)));
+  const n = report.counts;
+  const verdict = report.mode === 'diff' ?
+    n.lost + ' lost · ' + n.existing + ' existing · ' + n.restored + ' restored' :
+    n.gap + (n.gap === 1 ? ' gap · ' : ' gaps · ') + n.ok + ' present';
+  get('subtitle').textContent = report.rows.length ? verdict + ' · ' + report.packages + ' package entries' : 'No matching declarations';
+  if (report.warnings.length) {
+    get('error').textContent = report.warnings.join(' ');
+    get('error').hidden = false;
+  }
+  get('query').value = '';
+  selected = 'all';
+  limit = pageSize;
+  drawTabs();
+  drawRows();
+}
+
+function reset(withDemo) {
+  generation++;
+  sample = withDemo;
+  files = {};
+  if (sample) {
+    for (const kind of kinds) files[kind] = { name: kind + '.json', data: demoFiles[kind], size: 'Example' };
+  }
+  update();
+}
+
+async function selectFile(kind, file) {
+  if (!file) return;
+  if (sample) reset(false);
+  const id = ++pending[kind], cycle = generation;
+  delete files[kind];
+  update();
+  try {
+    if (file.size > MAX_BYTES) throw new Error('Lockfile exceeds 32 MiB.');
+    const bytes = await file.arrayBuffer();
+    if (cycle !== generation || id !== pending[kind]) return;
+    const data = parseLock(new TextDecoder('utf-8', { fatal: true }).decode(bytes));
+    packagesOf(data, kind === 'base' ? 'Base' : 'Candidate');
+    files[kind] = { name: file.name, size: Math.max(1, Math.round(file.size / 1024)) + ' KiB', data };
+    update();
+  } catch (error) {
+    if (cycle !== generation || id !== pending[kind]) return;
+    get('error').textContent = 'Could not open ' + kind + '. ' + error.message;
+    get('error').hidden = false;
+  }
+}
+
+for (const kind of kinds) {
+  const input = get(kind + 'File');
+  input.addEventListener('change', () => {
+    selectFile(kind, input.files[0]);
+    input.value = '';
+  });
+  const box = get(kind + 'Box');
+  box.addEventListener('dragover', e => { e.preventDefault(); box.classList.add('over'); });
+  box.addEventListener('dragleave', () => box.classList.remove('over'));
+  box.addEventListener('drop', e => {
+    e.preventDefault();
+    box.classList.remove('over');
+    selectFile(kind, e.dataTransfer.files[0]);
+  });
+}
+get('reset').onclick = () => reset(false);
+get('demo').onclick = () => reset(true);
+get('switch').onclick = () => {
+  generation++;
+  [files.base, files.candidate] = [files.candidate, files.base];
+  update();
+};
+get('query').oninput = get('target').onchange = () => { limit = pageSize; drawRows(); };
+get('more').onclick = () => { limit += pageSize; drawRows(); };
+get('guide').onclick = () => get('manual').showModal();
+get('close').onclick = () => get('manual').close();
+get('save').onclick = () => {
+  const blob = new Blob([JSON.stringify(report, null, 2) + '\n'], { type: 'application/json' });
+  const link = node('a');
+  link.href = URL.createObjectURL(blob);
+  link.download = 'lockfile-lanes.json';
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href), 5000);
+};
+reset(true);
+
+})();</script>
+</body>
+</html>

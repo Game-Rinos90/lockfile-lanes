@@ -1,0 +1,62 @@
+{
+  "name": "demo",
+  "lockfileVersion": 3,
+  "packages": {
+    "": {
+      "dependencies": {
+        "rollup": "4.63.1",
+        "esbuild": "0.25.12"
+      }
+    },
+    "node_modules/rollup": {
+      "version": "4.63.1",
+      "optionalDependencies": {
+        "@rollup/rollup-darwin-arm64": "4.63.1",
+        "@rollup/rollup-linux-x64-gnu": "4.63.1",
+        "@rollup/rollup-linux-x64-musl": "4.63.1",
+        "@rollup/rollup-win32-x64-msvc": "4.63.1"
+      }
+    },
+    "node_modules/@rollup/rollup-linux-x64-gnu": {
+      "version": "4.63.1",
+      "os": [
+        "linux"
+      ],
+      "cpu": [
+        "x64"
+      ],
+      "libc": [
+        "glibc"
+      ],
+      "optional": true
+    },
+    "node_modules/@rollup/rollup-win32-x64-msvc": {
+      "version": "4.63.1",
+      "os": [
+        "win32"
+      ],
+      "cpu": [
+        "x64"
+      ],
+      "optional": true
+    },
+    "node_modules/esbuild": {
+      "version": "0.25.12",
+      "optionalDependencies": {
+        "@esbuild/darwin-arm64": "0.25.12",
+        "@esbuild/linux-x64": "0.25.12",
+        "@esbuild/win32-x64": "0.25.12"
+      }
+    },
+    "node_modules/@esbuild/win32-x64": {
+      "version": "0.25.12",
+      "os": [
+        "win32"
+      ],
+      "cpu": [
+        "x64"
+      ],
+      "optional": true
+    }
+  }
+}

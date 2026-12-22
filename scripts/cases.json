@@ -1,0 +1,50 @@
+[
+  {
+    "name": "Security4Media",
+    "repo": "Security4Media/c2pa-video-player",
+    "pr": 26,
+    "path": "package-lock.json",
+    "before": "1764690c37830bbbedc96d49e43e74e602b156ff",
+    "after": "ec3ac799f2b20720ccdaf6506533c37a7c4ea5ab",
+    "beforeSha256": "c02295d9c62a5dea4ca583b2e114471560de36f967e5447aa1777aec2129936c",
+    "afterSha256": "844818a7193f5ac83fb2a4135d1a5195134e1e3d96bdeabe473635d40aa62aa4",
+    "restored": 79,
+    "prior": "1166ee677dc22911b44cb7d0332898fc2b07c987",
+    "priorSha256": "65e20e2df56428c149625d2055a12bd9a37a868740da5d16beec59c34baaa7f4"
+  },
+  {
+    "name": "hckr-tools",
+    "repo": "hckr-tools/hckr-tools-browser-extension",
+    "pr": 12,
+    "path": "package-lock.json",
+    "before": "34737c2d80c2f35ad43f5be1e165d74d73fdba57",
+    "after": "cce4be1817e73fdce0d7bbab838c42ef5c400fbe",
+    "beforeSha256": "81969797c13450ddb76a3fa695565d36c096c84f79cef99d61df1daab1fe5d34",
+    "afterSha256": "4e50ade3feb25c4c317b0de23eaae80e455b12c98d8131314473bdc466dc5ace",
+    "restored": 50
+  },
+  {
+    "name": "paulbreuler",
+    "repo": "paulbreuler/limps",
+    "pr": 31,
+    "path": "package-lock.json",
+    "before": "d5293ca6ddcb9b73f27996142d0a2de4a57564bb",
+    "after": "a133c956f60839bd6a1600518cff98440ff030a6",
+    "beforeSha256": "e718c788e56f3145d2020e236076e951a06790fa3cb6e8f97d9f729e94ba58bc",
+    "afterSha256": "4b4269a8d5f3d440a955356ba7bb3aaa35591e9949fe31823f15d23c1f4c97f4",
+    "restored": 0
+  },
+  {
+    "name": "Klimatbyran",
+    "repo": "Klimatbyran/frontend",
+    "pr": 631,
+    "path": "package-lock.json",
+    "before": "6423d63a913ea0d0ce9b67f5b4dc1adacaead3f0",
+    "after": "34e2b7a79057ce507e88c296e59debc678db3da5",
+    "beforeSha256": "fc8ec3ba09293d10ff7324bc971e9aede093e951dc36cd1d11b53786fc921f41",
+    "afterSha256": "7777e302501325868036bd0a26109f7c60b90090eb267c95720ffd87fdc115d1",
+    "restored": 64,
+    "prior": "afe1927642bb9448e2576728454ad48fa8dd8615",
+    "priorSha256": "85fa151c228f96475b77a430ff3057cbd25d3d5526f213f9d96c00304854a8e4"
+  }
+]

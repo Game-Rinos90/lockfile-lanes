@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-@@JS_HASH@@'; style-src 'sha256-@@CSS_HASH@@'; img-src data:; base-uri 'none'; form-action 'none'">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lockfile Lanes · npm dependency review</title>
+  <style>@@CSS@@</style>
+</head>
+<body>
+  <svg class="icons" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 1 1 8 0v3M12 14v3"/></symbol>
+    <symbol id="swap" viewBox="0 0 24 24"><path d="M3 8h17l-4-4M21 16H4l4 4"/></symbol>
+    <symbol id="file" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6M8 13h8M8 17h5"/></symbol>
+    <symbol id="download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></symbol>
+    <symbol id="search" viewBox="0 0 24 24"><circle cx="10" cy="10" r="6.5"/><path d="m15 15 6 6"/></symbol>
+    <symbol id="book" viewBox="0 0 24 24"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/></symbol>
+  </svg>
+  <header><div class="wrap bar">
+    <span class="brand"><svg aria-hidden="true" viewBox="0 0 36 36"><rect width="36" height="36" rx="9" fill="#2045be"/><path d="M9 8v20m9-20v6c0 7-9 5-9 12m18-18v7c0 9-9 6-9 13" fill="none" stroke="white" stroke-width="2.4" stroke-linecap="round"/><circle cx="27" cy="8" r="2.6" fill="#aafad7"/></svg>Lockfile Lanes</span>
+    <span class="privacy"><svg aria-hidden="true"><use href="#lock"/></svg>Local only</span>
+    <button id="guide" class="ghost"><svg aria-hidden="true"><use href="#book"/></svg>Guide</button>
+  </div></header>
+  <main class="wrap">
+    <div class="intro">
+      <div><h1>Compare npm lockfiles</h1>
+      <p>Find platform packages that disappeared between revisions.</p></div>
+      <div class="tools"><button id="demo">Load example</button><button id="reset" class="ghost">Clear</button></div>
+    </div>
+    <div class="inputs">
+      <label class="drop" id="baseBox"><input id="baseFile" type="file" accept=".json,application/json" aria-label="Choose base lockfile">
+        <svg aria-hidden="true"><use href="#file"/></svg><span><span class="kicker">Base · optional</span><strong id="baseLabel">Drop a previous lockfile or browse</strong></span>
+        <span class="size" id="baseSize"></span>
+      </label>
+      <button id="switch" aria-label="Swap base and candidate" title="Swap base and candidate"><svg aria-hidden="true"><use href="#swap"/></svg></button>
+      <label class="drop" id="candidateBox"><input id="candidateFile" type="file" accept=".json,application/json" aria-label="Choose candidate lockfile">
+        <svg aria-hidden="true"><use href="#file"/></svg><span><span class="kicker">Candidate</span><strong id="candidateLabel">Drop a lockfile or browse</strong></span>
+        <span class="size" id="candidateSize"></span>
+      </label>
+    </div>
+    <div class="subline"><span id="context" role="status"></span><span>npm · lockfile v2 / v3 · 32 MiB max per file</span></div>
+    <div id="error" role="alert" hidden></div>
+    <section id="empty" hidden><h2>Choose a candidate to start</h2><p>Use a single file for a snapshot, or add a base to identify regressions.</p></section>
+    <section id="results" aria-labelledby="review">
+      <div class="sectionTitle">
+        <div><h2 id="review">Dependency review</h2><p id="subtitle" aria-live="polite"></p></div>
+        <button id="save"><svg aria-hidden="true"><use href="#download"/></svg>Export JSON</button>
+      </div>
+      <div class="panel">
+        <div class="filters">
+          <div class="tabs" role="group" aria-label="Filter by status" id="tabs"></div>
+          <div class="selectors">
+            <label class="search"><svg aria-hidden="true"><use href="#search"/></svg><input id="query" type="search" aria-label="Search packages" placeholder="Find package"></label>
+            <select id="target" aria-label="Filter by platform"></select>
+          </div>
+        </div>
+        <div class="grid heading" aria-hidden="true"><span>Change</span><span>Optional package</span><span>Platform</span><span>Required by</span><span></span></div>
+        <div id="rows"></div>
+        <div class="bottom"><span id="count"></span><button class="ghost" id="more" hidden>Show more</button></div>
+      </div>
+      <details class="advice" id="advice"><summary>How to verify a missing package</summary>
+        <p>Open a row to compare its resolved path and version. Check intentional overrides first. In a separate clean checkout with the team’s npm version, run <code>npm install --package-lock-only --ignore-scripts</code>. Inspect the diff, then run <code>npm ci</code> on the affected runners for trusted projects.</p>
+        <p>A missing optional package is a review signal. It does not prove a build will fail.</p>
+      </details>
+    </section>
+    <footer><span>Lockfile Lanes · v@@VERSION@@</span><span>Offline analysis · MIT</span></footer>
+    <noscript>Enable JavaScript to run the local comparison.</noscript>
+  </main>
+  <dialog id="manual" aria-labelledby="guideTitle">
+    <div class="sectionTitle"><h2 id="guideTitle">Using Lockfile Lanes</h2><button id="close">Close</button></div>
+    <h3>Choose your inputs</h3>
+    <p>Start with the candidate <code>package-lock.json</code> or <code>npm-shrinkwrap.json</code>. Add an older file as the base. Choosing your first file clears both example files. Swap revisions to check a fix.</p>
+    <h3>Read the changes</h3>
+    <p><b>Lost</b> means the same parent path previously resolved the optional package. <b>Existing</b> was already missing or mismatched. <b>New</b> has no comparable prior declaration. <b>Restored</b> is present again. Single-file scans call unresolved entries <b>Gap</b>.</p>
+    <p><b>Present</b> checks presence and exact pins only. Ranges, overrides and runtime behavior need separate verification. <b>Unknown</b> marks inconclusive comparisons. Platforms come from package metadata or naming hints. Expand a row to see the evidence.</p>
+    <h3>Keep data local</h3>
+    <p>Files stay in this tab. The JSON export contains the full review, including package names and paths, regardless of filters. Check it before sharing.</p>
+    <h3>Use the CLI from the repository</h3>
+    <pre>node bin/lanes.js --git-base HEAD</pre>
+  </dialog>
+  <script>@@JS@@</script>
+</body>
+</html>

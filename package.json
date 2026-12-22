@@ -1,0 +1,31 @@
+{
+  "name": "lockfile-lanes",
+  "version": "0.1.0",
+  "description": "Review native optional dependency regressions between npm lockfiles, offline.",
+  "license": "MIT",
+  "author": "Game-Rinos90",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Game-Rinos90/lockfile-lanes.git"
+  },
+  "bugs": "https://github.com/Game-Rinos90/lockfile-lanes/issues",
+  "type": "module",
+  "bin": {
+    "lockfile-lanes": "./bin/lanes.js"
+  },
+  "exports": {
+    ".": {
+      "types": "./src/lanes.d.ts",
+      "import": "./src/lanes.js"
+    }
+  },
+  "files": ["bin/", "src/", "examples/"],
+  "keywords": ["npm", "lockfile", "optionalDependencies", "cross-platform", "rollup", "ci"],
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "test": "node --test",
+    "build": "node scripts/build-web.js",
+    "demo": "node bin/lanes.js examples/candidate.json --base examples/base.json --fail-on never",
+    "verify:cases": "node scripts/verify-cases.js"
+  }
+}

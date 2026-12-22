@@ -1,0 +1,30 @@
+name: Lockfile Lanes
+description: Detect newly lost native optional dependencies in npm lockfiles before installation
+author: Game-Rinos90
+inputs:
+  path:
+    description: Lockfile path relative to the root of the checked-out Git repository
+    default: package-lock.json
+  base:
+    description: Git revision to compare against. Defaults to the PR base SHA.
+  head:
+    description: Candidate Git revision. Defaults to the checked-out commit.
+    default: HEAD
+  targets:
+    description: Optional comma-separated OS, CPU and libc targets
+  policy:
+    description: Fail on loss, gap or never
+    default: loss
+outputs:
+  lost:
+    description: Count of previously resolved platform edges now missing or mismatched
+  restored:
+    description: Count of restored platform edges
+  existing:
+    description: Count of gaps present on both sides
+runs:
+  using: node24
+  main: action.js
+branding:
+  icon: git-pull-request
+  color: blue
