@@ -22,3 +22,12 @@ jobs:
       - run: git diff --exit-code -- docs/lockfile-lanes.html
       - run: npm run demo
       - run: npm pack --dry-run
+      - name: Smoke-test the GitHub Action against a known gap
+        id: smoke
+        uses: ./
+        with:
+          path: examples/base.json
+          base: HEAD
+      - name: Check action outputs
+        if: steps.smoke.outputs.existing != '1' || steps.smoke.outputs.lost != '0'
+        run: node -e "process.exit(1)"

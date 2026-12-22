@@ -1,6 +1,6 @@
-import { openSync, fstatSync, readFileSync, closeSync } from 'node:fs';
+import { openSync, fstatSync, readFileSync, closeSync, realpathSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
-import { relative, resolve, isAbsolute, sep } from 'node:path';
+import { relative, resolve, isAbsolute, sep, dirname, basename } from 'node:path';
 import { MAX_BYTES, parseLock } from './lanes.js';
 
 function decode(data) {
@@ -34,9 +34,19 @@ function git(args, hint, maxBuffer = 4096) {
 }
 
 function repoPath(file) {
-  const top = git(['rev-parse', '--show-toplevel'], 'Run inside a Git working tree.')
-    .toString().replace(/\r?\n$/, '');
-  const path = relative(top, resolve(file)).split(sep).join('/');
+  // Git expands Windows 8.3 paths while process.cwd() can keep short names.
+  // Get the root and the current directory prefix from the same source.
+  const [top, prefix] = git(['rev-parse', '--show-toplevel', '--show-prefix'],
+    'Run inside a Git working tree.', 16384).toString().split(/\r?\n/);
+  let absolute = resolve(top, prefix, file);
+  if (isAbsolute(file)) {
+    try { absolute = resolve(realpathSync.native(dirname(file)), basename(file)); }
+    catch (error) {
+      // Paths from a historical revision need not exist in the working tree.
+      if (error.code !== 'ENOENT') throw error;
+    }
+  }
+  const path = relative(top, absolute).split(sep).join('/');
   if (!path || isAbsolute(path) || path === '..' || path.startsWith('../') || /[:\r\n\0]/.test(path)) {
     throw new Error('Lockfile must be inside the repository.');
   }

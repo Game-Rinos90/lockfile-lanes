@@ -66,6 +66,13 @@ test('real Git history, nested path with spaces, working copy, and PR action sum
   const diff = run([cli, '--git-base', 'HEAD'], dir);
   assert.equal(diff.status, 1, diff.stderr);
   assert.match(diff.stdout, /3 lost/);
+  // On Windows runners tmpdir() may include a short user directory such as
+  // RUNNER~1. Both relative and absolute paths must match Git's long paths.
+  const absolute = run([cli, '--git-base', 'HEAD', join(cwd, path)], dir);
+  assert.equal(absolute.status, diff.status, absolute.stderr);
+  assert.equal(absolute.stdout, diff.stdout);
+  const relative = run([cli, '--git-base', 'HEAD', '../' + path], dir);
+  assert.equal(relative.stdout, diff.stdout, relative.stderr);
   assert.equal(run([cli, '--git-base', 'no-such-ref', path], cwd).status, 2);
   assert.equal(run([cli, '--git-base=--help', path], cwd).status, 2);
   assert.equal(run([cli, '--git-base', 'HEAD', '../outside.json'], cwd).status, 2);
